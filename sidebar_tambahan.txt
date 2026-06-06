@@ -1,0 +1,14 @@
+Tambahkan menu ini di dalam resources/views/layouts/app.blade.php
+di dalam blok @if(!auth()->user()->isPegawai()) — tepat setelah
+menu "Kinerja Kantah" dan "Durasi Penyelesaian":
+
+────────────────────────────────────────────────────────────
+@if(auth()->user()->isAdminKanwil())
+<div class="nav-section mt-2">Administrasi</div>
+<a href="{{ route('pengguna.index') }}"
+   class="nav-link d-flex align-items-center gap-2 py-2 px-3 mb-1
+          {{ request()->routeIs('pengguna.*') ? 'active' : '' }}">
+  <i class="bi bi-people" style="width:18px;"></i> Manajemen Pengguna
+</a>
+@endif
+────────────────────────────────────────────────────────────

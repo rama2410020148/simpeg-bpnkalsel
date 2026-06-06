@@ -1,0 +1,21 @@
+Tambahkan menu berikut di resources/views/layouts/app.blade.php
+di dalam blok @if(auth()->user()->isAdminKanwil())
+setelah menu "Manajemen Pengguna":
+
+────────────────────────────────────────────────────────────
+<a href="{{ route('periode.index') }}"
+   class="nav-link d-flex align-items-center gap-2 py-2 px-3 mb-1
+          {{ request()->routeIs('periode.*') ? 'active' : '' }}">
+  <i class="bi bi-calendar-event" style="width:18px;"></i> Periode Kegiatan
+</a>
+────────────────────────────────────────────────────────────
+
+Untuk semua role, tambahkan juga di bagian atas nav
+(setelah menu Daftar Usulan) agar Pegawai & Kantah
+bisa melihat periode yang sedang berlangsung:
+
+────────────────────────────────────────────────────────────
+<a href="/api/periode-aktif/all" style="display:none" id="navPeriode">
+{{-- ditangani via widget di dashboard --}}
+</a>
+────────────────────────────────────────────────────────────
