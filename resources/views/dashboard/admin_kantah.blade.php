@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@include('components.periode-aktif')
 @section('title','Dashboard Admin Kantah')
 @section('page-title','Dashboard Admin Kantah')
 @section('content')
+@include('components.periode-aktif')
 <div class="row g-3 mb-4">
   @foreach([['total','Total Usulan','files','primary'],['menunggu','Menunggu Verifikasi','inbox','warning'],['revisi','Perlu Revisi','arrow-counterclockwise','danger'],['disetujui','Disetujui','check-circle','success']] as [$key,$label,$icon,$color])
   <div class="col-md-3">
@@ -29,9 +29,9 @@
           @forelse($usulanMasuk as $u)
           <tr>
             <td class="ps-3 fw-semibold">{{ $u->no_usulan }}</td>
-            <td><div class="fw-semibold">{{ $u->pengguna->nama_lengkap }}</div><div class="text-muted" style="font-size:11px;">{{ $u->pengguna->nip }}</div></td>
-            <td>{{ $u->jenisUsulan->nama_jenis }}</td>
-            <td>{{ $u->tanggal_pengajuan->format('d M Y') }}</td>
+            <td><div class="fw-semibold">{{ $u->pengguna?->nama_lengkap ?? '-' }}</div><div class="text-muted" style="font-size:11px;">{{ $u->pengguna?->nip ?? '-' }}</div></td>
+            <td>{{ $u->jenisUsulan?->nama_jenis ?? '-' }}</td>
+            <td>{{ $u->tanggal_pengajuan?->format('d M Y') ?? '-' }}</td>
             <td class="text-center"><span class="badge bg-primary">{{ $u->berkas->count() }}</span></td>
             <td class="text-center"><a href="{{ route('verifikasi.kantah.show',$u) }}" class="btn btn-sm btn-success"><i class="bi bi-check2-circle me-1"></i>Periksa</a></td>
           </tr>

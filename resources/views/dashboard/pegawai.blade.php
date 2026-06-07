@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@include('components.periode-aktif')
 @section('title','Dashboard')
 @section('page-title','Dashboard Pegawai')
 @section('content')
+@include('components.periode-aktif')
 <div class="row g-3 mb-4">
   @foreach([['total','Total Usulan','files','primary'],['menunggu','Dalam Proses','hourglass-split','warning'],['revisi','Perlu Perbaikan','arrow-counterclockwise','danger'],['disetujui','Disetujui','check-circle','success']] as [$key,$label,$icon,$color])
   <div class="col-md-3">
@@ -28,11 +28,35 @@
           <tbody>
             @forelse($usulanTerbaru as $u)
             <tr>
-              <td class="ps-3 fw-semibold">{{ $u->no_usulan }}</td>
-              <td>{{ $u->jenisUsulan->nama_jenis }}</td>
-              <td>{{ $u->tanggal_pengajuan->format('d M Y') }}</td>
-              <td>@php $cls=match($u->kelompok_status){'Pending'=>'warning text-dark','Revisi'=>'danger','Diterima'=>'success',default=>'secondary'}; @endphp<span class="badge bg-{{ $cls }} status-badge">{{ $u->label_status }}</span></td>
-              <td><a href="{{ route('usulan.show',$u) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                <td class="ps-3 fw-semibold">{{ $u->no_usulan }}</td>
+                <td>
+                    {{ $u->jenisUsulan?->nama_jenis ?? '-' }}
+                </td>
+                <td>
+                    {{ $u->tanggal_pengajuan?->format('d M Y') ?? '-' }}
+                </td>
+                @php
+                $bg = match($u->kelompok_status) {
+                    'Pending'   => 'warning',
+                    'Revisi'    => 'danger',
+                    'Diterima'  => 'success',
+                    default     => 'secondary'
+                };
+                $text = $u->kelompok_status === 'Pending'
+                    ? 'text-dark'
+                    : 'text-white';
+                @endphp
+                <td>
+                    <span class="badge bg-{{ $bg }} {{ $text }} status-badge">
+                        {{ $u->label_status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ route('usulan.show',$u) }}"
+                      class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </td>
             </tr>
             @empty
             <tr><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-inbox d-block fs-3 mb-2"></i>Belum ada usulan.</td></tr>
@@ -52,8 +76,10 @@
         @forelse($notif as $n)
         <div class="p-3 border-bottom {{ $n->status_baca?'':'bg-primary bg-opacity-5' }}">
           <div class="fw-semibold small">{{ $n->judul }}</div>
-          <div class="text-muted small mt-1" style="font-size:12px;">{{ Str::limit($n->pesan,80) }}</div>
-          <div class="text-muted mt-1" style="font-size:10px;">{{ \Carbon\Carbon::parse($n->created_at)->diffForHumans() }}</div>
+          <div class="text-muted small mt-1" style="font-size:12px;">{{ \Illuminate\Support\Str::limit($n->pesan, 80) }}</div>
+          <div class="text-muted mt-1" style="font-size:10px;">
+            {{ $n->created_at?->diffForHumans() ?? '-' }}
+        </div>
         </div>
         @empty<div class="text-center py-4 text-muted small"><i class="bi bi-bell-slash d-block fs-3 mb-2"></i>Tidak ada notifikasi baru.</div>
         @endforelse

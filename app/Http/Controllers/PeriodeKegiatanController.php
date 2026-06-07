@@ -153,10 +153,15 @@ class PeriodeKegiatanController extends Controller
         }
 
         DB::transaction(function () use ($periode) {
-            $periode->update(['status' => 'aktif']);
+        $periode->update([
+            'status' => 'aktif',
+            'tanggal_buka' => now()
+        ]);
 
-            // Kirim notifikasi ke SEMUA pengguna aktif
-            $semuaPengguna = Pengguna::where('status_aktif', 1)->get();
+        // Kirim notifikasi ke SEMUA pengguna aktif
+            $semuaPengguna = Pengguna::where('status_aktif', 1)
+            ->whereIn('role', ['admin_kantah', 'pegawai'])
+            ->get();
 
             $notifikasi = $semuaPengguna->map(fn($p) => [
                 'id_pengguna' => $p->id_pengguna,
@@ -197,7 +202,9 @@ class PeriodeKegiatanController extends Controller
             $periode->update(['status' => 'ditutup']);
 
             // Notifikasi penutupan ke semua pengguna aktif
-            $semuaPengguna = Pengguna::where('status_aktif', 1)->get();
+            $semuaPengguna = Pengguna::where('status_aktif', 1)
+            ->whereIn('role', ['admin_kantah', 'pegawai'])
+            ->get();
 
             $notifikasi = $semuaPengguna->map(fn($p) => [
                 'id_pengguna' => $p->id_pengguna,
